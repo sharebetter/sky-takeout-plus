@@ -1,1 +1,0 @@
-# sky-takeout-plus
