@@ -20,6 +20,9 @@ public class DishDTO implements Serializable {
     //菜品分类id
     @JsonFormat(shape = JsonFormat.Shape.STRING)
     private Long categoryId;
+
+    private String categoryName;
+
     //菜品价格
     private BigDecimal price;
     //图片
@@ -31,6 +34,9 @@ public class DishDTO implements Serializable {
     //口味
     private List<DishFlavor> flavors = new ArrayList<>();
 
+    private Integer page;
+
+    private Integer pageSize;
 
 
 }
