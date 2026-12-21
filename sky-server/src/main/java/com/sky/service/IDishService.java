@@ -14,4 +14,6 @@ public interface IDishService extends IService<Dish> {
     Page<DishDTO> pageQuery(DishDTO dishDTO);
 
     Page<DishVO> getDishList(DishDTO dishDTO);
+
+    Page<DishVO> getDishAndFlavors(DishDTO dishDTO);
 }

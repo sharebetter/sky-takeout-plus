@@ -1,7 +1,6 @@
 package com.sky.service.impl;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
-import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.sky.dto.DishDTO;
@@ -17,9 +16,13 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.CollectionUtils;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 @Service
 public class DishServiceImpl extends ServiceImpl<DishMapper, Dish> implements IDishService {
@@ -128,5 +131,100 @@ public class DishServiceImpl extends ServiceImpl<DishMapper, Dish> implements ID
             dishVOList.add(dishVO);
         });
         return  dishVOList;
+    }
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+    @Override
+    public Page<DishVO> getDishAndFlavors(DishDTO dishDTO) {
+        long current = dishDTO.getPage() == null ? 1 : dishDTO.getPage();
+        long pageSize = dishDTO.getPageSize() == null ? 10 : dishDTO.getPageSize();
+        Page<Dish> dishPage = new Page<>(current, pageSize);
+        LambdaQueryWrapper<Dish> dishLambdaQueryWrapper = new LambdaQueryWrapper<>();
+        dishLambdaQueryWrapper
+                .like(dishDTO.getName() != null ,Dish::getName, dishDTO.getName());
+        this.page(dishPage, dishLambdaQueryWrapper);
+        //分页查询执行后拷贝，才能拿到正确的 total、current、size
+        Page<DishVO> dishVOPage = new Page<>();
+        BeanUtils.copyProperties(dishPage, dishVOPage, "records");
+        List<Dish> records = dishPage.getRecords();
+        List<DishVO> dishVOList = getDishVOList(records);
+        dishVOPage.setRecords(dishVOList);
+        return dishVOPage;
+    }
+
+    private List<DishVO> getDishVOList(List<Dish> records) {
+        if (records == null || records.isEmpty()) {
+            return Collections.emptyList();
+        }
+//        if(CollectionUtils.isEmpty(records)){
+//            return Collections.emptyList();
+//        }
+        List<Long> categoryIds = records.stream()
+                .map(Dish::getCategoryId)
+                .distinct()
+                .collect(Collectors.toList());
+        List<Long> flavorIds = records.stream()
+                .map(Dish::getId)
+                .collect(Collectors.toList());
+
+        Map<Long, String> categoryMap = iCategoryService.listByIds(categoryIds)
+                .stream()
+                .collect(Collectors.toMap(Category::getId, Category::getName));
+
+        Map<Long, List<DishFlavor>> flavorsGroup = iDishFlavorService.lambdaQuery()
+                .in(DishFlavor::getDishId, flavorIds)
+                .list()
+                .stream()
+                .collect(Collectors.groupingBy(DishFlavor::getDishId));
+
+        List<DishVO> dishVOList = new ArrayList<>();
+        records.forEach(item -> {
+            DishVO dishVO = new DishVO();
+            BeanUtils.copyProperties(item, dishVO);
+            if (item.getCategoryId() != null) {
+                dishVO.setCategoryName(categoryMap.get(item.getCategoryId()));
+            }
+            dishVO.setFlavors(flavorsGroup.getOrDefault(item.getId(), Collections.emptyList()));
+            dishVOList.add(dishVO);
+        });
+        return dishVOList;
     }
 }

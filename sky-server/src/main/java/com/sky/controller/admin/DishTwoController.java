@@ -35,4 +35,9 @@ public class DishTwoController {
     public Result<Page<DishVO>> getDishList(@RequestBody DishDTO dishDTO) {
         return Result.success(iDishService.getDishList(dishDTO));
     }
+
+    @PostMapping("/getDishAndFlavors")
+    public Result<Page<DishVO>> getDishAndFlavors(@RequestBody DishDTO dishDTO) {
+        return Result.success(iDishService.getDishAndFlavors(dishDTO));
+    }
 }
